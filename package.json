@@ -1,0 +1,13 @@
+{
+  "name": "token-harbor-static-directory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "带核验记录的 AI API 中转站静态导航",
+  "scripts": {
+    "check": "node --check app.js && node --check sites.js && node --check scripts/preview.mjs && node --test tests/smoke.test.mjs",
+    "preview": "node scripts/preview.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="渡口是一份可搜索、可筛选、带核验记录的 AI API 中转站公开导航。">
+  <meta name="theme-color" content="#0b1214">
+  <meta property="og:title" content="渡口 · AI 中转站公开导航">
+  <meta property="og:description" content="先看核验记录，再决定去哪里。只做公开信息导航，不提供或收集 API Key。">
+  <meta property="og:type" content="website">
+  <title>渡口 · AI 中转站公开导航</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="sites.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#directory">跳到站点列表</a>
+
+  <div class="page-noise" aria-hidden="true"></div>
+  <div class="route-lines" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="渡口首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="brand-copy"><b>渡口</b><small>TOKEN HARBOR</small></span>
+    </a>
+
+    <nav class="main-nav" aria-label="主要导航">
+      <a href="#directory">站点清单</a>
+      <a href="#guide">使用指南</a>
+      <a href="#principles">收录原则</a>
+    </nav>
+
+    <div class="header-actions">
+      <button id="groupButton" class="group-button" type="button" aria-label="复制 QQ 交流群号 776949306" title="点击复制 QQ 交流群号 776949306">
+        <span class="group-short" aria-hidden="true">群</span>
+        <span class="group-copy">交流群 <b>776949306</b></span>
+      </button>
+      <button id="themeToggle" class="round-button" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <span class="theme-sun" aria-hidden="true">☼</span>
+      </button>
+      <button class="button button-compact" type="button" data-open-submit>投稿收录 <span>↗</span></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="kicker"><span>PUBLIC RELAY INDEX</span><b>NO. 0820</b></p>
+        <h1 id="heroTitle">找一个可靠的<br><em>AI 中转站。</em></h1>
+        <p class="hero-intro">把分散的公开入口、模型范围和核验记录，整理成一张随时可查的登船清单。先看状态，再做选择。</p>
+
+        <div class="hero-actions">
+          <a class="button button-primary" href="#directory">浏览全部站点 <span>↓</span></a>
+          <button id="shareButton" class="button button-ghost" type="button">分享这份清单 <span>⌁</span></button>
+        </div>
+
+        <div class="trust-note">
+          <span class="trust-icon" aria-hidden="true">!</span>
+          <p><b>隐私提醒</b> 中转服务可能看到经其转发的请求。请勿发送密码、私有代码、身份证件或生产数据。</p>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="coordinate coordinate-top">31°14′N<br>121°29′E</div>
+        <div class="radar">
+          <span class="radar-ring ring-one"></span>
+          <span class="radar-ring ring-two"></span>
+          <span class="radar-ring ring-three"></span>
+          <span class="radar-sweep"></span>
+          <span class="radar-dot dot-one"></span>
+          <span class="radar-dot dot-two"></span>
+          <span class="radar-dot dot-three"></span>
+          <div class="radar-core"><b>H</b><small>ALL ROUTES<br>ONE DECK</small></div>
+        </div>
+        <div class="coordinate coordinate-bottom">SIGNAL / LIVE<br>CATALOG / OPEN</div>
+      </div>
+    </section>
+
+    <section class="ticker" aria-label="重要说明">
+      <div class="ticker-label">航行提示</div>
+      <div class="ticker-track">
+        <div class="ticker-content">
+          <span>免费额度、倍率与模型可用性会变化</span><i>◆</i>
+          <span>首次使用请小额测试</span><i>◆</i>
+          <span>正式业务优先使用模型厂商官方 API</span><i>◆</i>
+          <span>本站不收集 API Key</span><i>◆</i>
+          <span aria-hidden="true">免费额度、倍率与模型可用性会变化</span><i aria-hidden="true">◆</i>
+          <span aria-hidden="true">首次使用请小额测试</span><i aria-hidden="true">◆</i>
+          <span aria-hidden="true">正式业务优先使用模型厂商官方 API</span><i aria-hidden="true">◆</i>
+          <span aria-hidden="true">本站不收集 API Key</span><i aria-hidden="true">◆</i>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="导航数据概览">
+      <article>
+        <span>已收录</span>
+        <strong><b id="siteCount">0</b><small>个站点</small></strong>
+      </article>
+      <article>
+        <span>公益站</span>
+        <strong><b id="nonprofitCount">0</b><small>个站点</small></strong>
+      </article>
+      <article>
+        <span>可签到</span>
+        <strong><b id="checkInCount">0</b><small>个站点</small></strong>
+      </article>
+      <article class="stats-date">
+        <span>资料日期</span>
+        <strong><b id="updatedDate">—</b><small>公开资料整理</small></strong>
+      </article>
+    </section>
+
+    <section id="directory" class="directory" aria-labelledby="directoryTitle">
+      <div class="section-heading">
+        <div>
+          <p class="section-index">01 / ROUTE MANIFEST</p>
+          <h2 id="directoryTitle">站点登船清单</h2>
+        </div>
+        <p>状态只代表资料核验时的页面情况，<br>不等于长期稳定或服务担保。</p>
+      </div>
+
+      <div class="directory-tools">
+        <label class="search-box" for="searchInput">
+          <span class="search-glyph" aria-hidden="true"></span>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="搜索站点、模型或特点…">
+          <kbd>/</kbd>
+          <button id="clearSearch" type="button" aria-label="清空搜索" hidden>×</button>
+        </label>
+
+        <label class="sort-box" for="sortSelect">
+          <span>排序</span>
+          <select id="sortSelect">
+            <option value="recommended">推荐浏览</option>
+            <option value="verified">最近核验</option>
+            <option value="name">名称 A—Z</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-row">
+        <div id="filters" class="filters" aria-label="站点筛选">
+          <div class="filter-group">
+            <span class="filter-label">站点属性</span>
+            <div class="filter-options" role="group" aria-label="按站点属性筛选">
+              <button class="filter is-active" type="button" data-filter-group="nonprofit" data-filter="all" aria-pressed="true">全部 <b>0</b></button>
+              <button class="filter" type="button" data-filter-group="nonprofit" data-filter="true" aria-pressed="false">公益站 <b>0</b></button>
+              <button class="filter" type="button" data-filter-group="nonprofit" data-filter="false" aria-pressed="false">非公益 <b>0</b></button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">签到能力</span>
+            <div class="filter-options" role="group" aria-label="按签到能力筛选">
+              <button class="filter is-active" type="button" data-filter-group="checkIn" data-filter="all" aria-pressed="true">全部 <b>0</b></button>
+              <button class="filter" type="button" data-filter-group="checkIn" data-filter="true" aria-pressed="false">可签到 <b>0</b></button>
+              <button class="filter" type="button" data-filter-group="checkIn" data-filter="false" aria-pressed="false">不可签到 <b>0</b></button>
+            </div>
+          </div>
+        </div>
+        <p id="resultLabel" class="result-label" aria-live="polite">正在整理航线…</p>
+      </div>
+
+      <div id="siteGrid" class="site-grid" aria-live="polite"></div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <span id="emptyEyebrow">EMPTY MANIFEST</span>
+        <h3 id="emptyTitle">站点清单已清空</h3>
+        <p id="emptyDescription">请在 sites.js 中添加你自己核验过的站点资料。</p>
+        <button id="emptyAction" class="button button-primary" type="button">打开投稿模板 <span>↗</span></button>
+      </div>
+    </section>
+
+    <section id="guide" class="guide" aria-labelledby="guideTitle">
+      <div class="guide-heading">
+        <p class="section-index">02 / BEFORE DEPARTURE</p>
+        <h2 id="guideTitle">上船前，<br>先做三件事。</h2>
+      </div>
+
+      <div class="guide-steps">
+        <article>
+          <span>01</span>
+          <div><h3>只用非敏感测试</h3><p>用公开文本和临时 Key 验证接口，不要一上来就提交真实业务数据。</p></div>
+        </article>
+        <article>
+          <span>02</span>
+          <div><h3>小额、短周期</h3><p>先验证模型、倍率、响应速度与退款规则，再决定是否继续使用。</p></div>
+        </article>
+        <article>
+          <span>03</span>
+          <div><h3>准备备用航线</h3><p>第三方服务可能限流或关站。保留官方 API 或另一家独立渠道作为备份。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="principles" class="principles" aria-labelledby="principlesTitle">
+      <div class="principles-copy">
+        <p class="section-index">03 / OPEN LOGBOOK</p>
+        <h2 id="principlesTitle">信息是地图，<br>不是承诺。</h2>
+        <p>渡口只整理公开可访问的注册页、官网和可追溯来源。我们不提供公共 API Key，不替第三方背书，也不会把“曾经免费”写成“永久免费”。</p>
+        <button class="text-button" type="button" data-open-submit>提交一条新航线 <span>↗</span></button>
+      </div>
+
+      <div class="principle-list">
+        <div><span>可追溯</span><p>每条动态信息应带核验日期或公开来源。</p></div>
+        <div><span>不藏历史</span><p>失效站点标记为待核验，不静默抹去记录。</p></div>
+        <div><span>不碰凭据</span><p>不收录 Key、Cookie、账号、兑换码或后台入口。</p></div>
+        <div><span>风险前置</span><p>在访问第三方前，明确告知日志与数据风险。</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><b>渡口</b><small>AN OPEN LOGBOOK FOR AI RELAYS</small></div>
+    </div>
+    <p>本站仅作信息导航。使用任何第三方服务前，请自行核验其条款、价格、隐私策略与可用状态。</p>
+    <a href="#top">返回顶部 ↑</a>
+  </footer>
+
+  <dialog id="submitDialog" class="submit-dialog" aria-labelledby="submitTitle">
+    <form id="submitForm" method="dialog">
+      <header>
+        <div><p class="section-index">NEW ROUTE / SUBMIT</p><h2 id="submitTitle">投稿一个站点</h2></div>
+        <button class="dialog-close" type="button" data-close-submit aria-label="关闭投稿窗口">×</button>
+      </header>
+      <p class="dialog-intro">这里不会上传任何内容。提交后会生成一段可复制的 Markdown，方便你粘贴到 GitHub Issue。</p>
+      <div class="form-grid">
+        <label><span>站点名称 *</span><input id="submitName" required maxlength="60" placeholder="例如：某某 API"></label>
+        <label><span>公开网址 *</span><input id="submitUrl" required type="url" placeholder="https://example.com"></label>
+      </div>
+      <div class="form-grid">
+        <label><span>站点属性 *</span><select id="submitNonprofit" required><option value="" selected disabled>请选择</option><option value="true">公益站</option><option value="false">非公益站</option></select></label>
+        <label><span>签到能力 *</span><select id="submitCheckIn" required><option value="" selected disabled>请选择</option><option value="true">可签到</option><option value="false">不可签到</option></select></label>
+      </div>
+      <label><span>已知特点</span><textarea id="submitDescription" rows="3" maxlength="300" placeholder="支持模型、价格方式、登录限制等…"></textarea></label>
+      <label><span>公开来源</span><input id="submitSource" type="url" placeholder="公告、说明页或讨论链接"></label>
+      <p id="submitError" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" type="button" data-close-submit>取消</button>
+        <button class="button button-primary" type="submit">生成并复制 <span>↗</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="noscript">请启用 JavaScript 以使用站点筛选与搜索功能。</div></noscript>
+</body>
+</html>
