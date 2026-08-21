@@ -4,7 +4,7 @@
  */
 
 window.TOKEN_HARBOR_META = {
-  "updatedAt": "2026-08-20",
+  "updatedAt": "2026-08-21",
   "sourceLabel": "站长维护",
   "sourceUrl": ""
 };
@@ -536,5 +536,149 @@ window.TOKEN_HARBOR_SITES = [
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
     "accent": "#ad4f32"
+  },
+  {
+    "id": "fapi-leileihog-top",
+    "name": "一梦五千年",
+    "initials": "一梦",
+    "url": "https://fapi.leileihog.top/sign-up?aff=YacD",
+    "description": "模型不少稳定性一般晚上会关站",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-21",
+    "accent": "#e17c09"
+  },
+  {
+    "id": "straitapi-com",
+    "name": "straitapi",
+    "initials": "strait",
+    "url": "https://straitapi.com/",
+    "description": "很多活动，进群做游戏满50人抽plus",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "可签到"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": true,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-21",
+    "accent": "#ff3c00"
+  },
+  {
+    "id": "ai-wxctf-com",
+    "name": "wxctf",
+    "initials": "wx",
+    "url": "https://ai.wxctf.com/sign-up?aff=Lyaf",
+    "description": "签到一个月领15日卡",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "可签到"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": true,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-21",
+    "accent": "#9800eb"
+  },
+  {
+    "id": "api456-me",
+    "name": "可萌",
+    "initials": "可萌",
+    "url": "https://api456.me/register?aff=h1rL",
+    "description": "邀请好友注册一位，无论是否充值，双方都获赠 15 个硬币\n可以调用站内全部模型，低价模型可达 100 次\n好友充值后还能额外获得赠送，具体以站内活动说明为准",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "可充值",
+      "可签到"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": true,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-21",
+    "accent": "#06cb1d"
+  },
+  {
+    "id": "sub-100xlabs-space",
+    "name": "100倍",
+    "initials": "10",
+    "url": "https://sub.100xlabs.space/",
+    "description": "进群领码注册",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-21",
+    "accent": "#f5006a"
+  },
+  {
+    "id": "k40-shengqainbang-cn",
+    "name": "林夕",
+    "initials": "林夕",
+    "url": "https://k40.shengqainbang.cn/",
+    "description": "进群领码",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-21",
+    "accent": "#ad4f32"
+  },
+  {
+    "id": "helpcoder-cc",
+    "name": "帮帮程序员",
+    "initials": "帮帮",
+    "url": "https://helpcoder.cc/register?aff=tI9S",
+    "description": "gpt5.5送的不少",
+    "models": [
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-21",
+    "accent": "#d709ab"
   }
 ];
