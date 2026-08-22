@@ -52,6 +52,21 @@
         <h1 id="heroTitle">找一个可靠的<br><em>AI 中转站。</em></h1>
         <p class="hero-intro">把分散的公开入口、模型范围和核验记录，整理成一张随时可查的登船清单。先看状态，再做选择。</p>
 
+        <div class="hero-search-panel" aria-label="快速查找站点">
+          <label class="search-box hero-search" for="searchInput">
+            <span class="search-glyph" aria-hidden="true"></span>
+            <span class="sr-only">搜索站点、模型或特点</span>
+            <input id="searchInput" type="search" autocomplete="off" aria-label="搜索站点、模型或特点" placeholder="搜索站点、模型或特点…">
+            <kbd>/</kbd>
+            <button id="clearSearch" type="button" aria-label="清空搜索" hidden>×</button>
+          </label>
+          <div class="quick-routes" aria-label="快捷查找">
+            <button type="button" data-quick-query="claude">Claude 航线</button>
+            <button type="button" data-quick-query="gpt">GPT 航线</button>
+            <button type="button" data-quick-filter="nonprofit-checkin">公益 + 可签到</button>
+          </div>
+        </div>
+
         <div class="hero-actions">
           <a class="button button-primary" href="#directory">浏览全部站点 <span>↓</span></a>
           <button id="shareButton" class="button button-ghost" type="button">分享这份清单 <span>⌁</span></button>
@@ -123,18 +138,12 @@
         <p>状态只代表资料核验时的页面情况，<br>不等于长期稳定或服务担保。</p>
       </div>
 
-      <div class="directory-tools">
-        <label class="search-box" for="searchInput">
-          <span class="search-glyph" aria-hidden="true"></span>
-          <input id="searchInput" type="search" autocomplete="off" placeholder="搜索站点、模型或特点…">
-          <kbd>/</kbd>
-          <button id="clearSearch" type="button" aria-label="清空搜索" hidden>×</button>
-        </label>
-
+      <div class="directory-tools directory-tools-compact">
+        <p class="directory-search-note">搜索框已前置到首屏；也可按 <kbd>/</kbd> 随时开始查找。</p>
         <label class="sort-box" for="sortSelect">
           <span>排序</span>
           <select id="sortSelect">
-            <option value="recommended">推荐浏览</option>
+            <option value="recommended">状态优先</option>
             <option value="verified">最近核验</option>
             <option value="name">名称 A—Z</option>
           </select>
@@ -163,7 +172,7 @@
         <p id="resultLabel" class="result-label" aria-live="polite">正在整理航线…</p>
       </div>
 
-      <div id="siteGrid" class="site-grid" aria-live="polite"></div>
+      <div id="siteGrid" class="site-grid"></div>
 
       <div id="emptyState" class="empty-state" hidden>
         <span id="emptyEyebrow">EMPTY MANIFEST</span>
@@ -171,6 +180,14 @@
         <p id="emptyDescription">请在 sites.js 中添加你自己核验过的站点资料。</p>
         <button id="emptyAction" class="button button-primary" type="button">打开投稿模板 <span>↗</span></button>
       </div>
+
+      <details id="archiveLog" class="archive-log" hidden>
+        <summary>
+          <span>历史归档 <b id="archiveCount">0</b></span>
+          <small>保留失效或停止收录的历史记录</small>
+        </summary>
+        <div id="archiveGrid" class="archive-grid"></div>
+      </details>
     </section>
 
     <section id="guide" class="guide" aria-labelledby="guideTitle">
@@ -205,7 +222,7 @@
 
       <div class="principle-list">
         <div><span>可追溯</span><p>每条动态信息应带核验日期或公开来源。</p></div>
-        <div><span>不藏历史</span><p>失效站点标记为待核验，不静默抹去记录。</p></div>
+        <div><span>不藏历史</span><p>失效站点进入历史归档，不静默抹去记录。</p></div>
         <div><span>不碰凭据</span><p>不收录 Key、Cookie、账号、兑换码或后台入口。</p></div>
         <div><span>风险前置</span><p>在访问第三方前，明确告知日志与数据风险。</p></div>
       </div>
@@ -227,7 +244,7 @@
         <div><p class="section-index">NEW ROUTE / SUBMIT</p><h2 id="submitTitle">投稿一个站点</h2></div>
         <button class="dialog-close" type="button" data-close-submit aria-label="关闭投稿窗口">×</button>
       </header>
-      <p class="dialog-intro">这里不会上传任何内容。提交后会生成一段可复制的 Markdown，方便你粘贴到 GitHub Issue。</p>
+      <p class="dialog-intro">填写完成后会直接前往渡口的 GitHub Issue 页面，并自动带上标题和投稿内容。最终提交前仍可在 GitHub 中检查和修改。</p>
       <div class="form-grid">
         <label><span>站点名称 *</span><input id="submitName" required maxlength="60" placeholder="例如：某某 API"></label>
         <label><span>公开网址 *</span><input id="submitUrl" required type="url" placeholder="https://example.com"></label>
@@ -237,11 +254,11 @@
         <label><span>签到能力 *</span><select id="submitCheckIn" required><option value="" selected disabled>请选择</option><option value="true">可签到</option><option value="false">不可签到</option></select></label>
       </div>
       <label><span>已知特点</span><textarea id="submitDescription" rows="3" maxlength="300" placeholder="支持模型、价格方式、登录限制等…"></textarea></label>
-      <label><span>公开来源</span><input id="submitSource" type="url" placeholder="公告、说明页或讨论链接"></label>
+      <label><span>公开来源 *</span><input id="submitSource" required type="url" placeholder="公告、说明页或讨论链接"></label>
       <p id="submitError" class="form-error" role="alert"></p>
       <div class="dialog-actions">
         <button class="button button-ghost" type="button" data-close-submit>取消</button>
-        <button class="button button-primary" type="submit">生成并复制 <span>↗</span></button>
+        <button class="button button-primary" type="submit">前往 GitHub 提交 Issue <span>↗</span></button>
       </div>
     </form>
   </dialog>

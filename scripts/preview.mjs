@@ -7,12 +7,10 @@ const root = resolve(process.env.TOKEN_HARBOR_ROOT || process.cwd());
 const sitesFile = resolve(root, "sites.js");
 const requestedPort = Number(process.env.PORT || 4180);
 const maxRequestBytes = 64 * 1024;
-const allowedStatuses = new Set(["verified", "limited", "watch"]);
-const statusLabels = {
-  verified: "近期可访问",
-  limited: "有限可用",
-  watch: "待核验"
-};
+const allowedPageStatuses = new Set(["pending", "reachable", "unreachable"]);
+const allowedRegistrationStatuses = new Set(["unknown", "open", "invite", "paused"]);
+const allowedServiceStatuses = new Set(["unknown", "normal", "limited", "unstable"]);
+const allowedVerificationScopes = new Set(["homepage", "registration", "checkin", "model"]);
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -85,8 +83,9 @@ function cleanUrl(value) {
   return url.href;
 }
 
-function cleanDate(value) {
-  const date = cleanText(value, "核验日期", 10);
+function cleanDate(value, { required = true } = {}) {
+  const date = cleanText(value, "核验日期", 10, { required });
+  if (!date) return "";
   const parsed = new Date(`${date}T00:00:00Z`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)
     || Number.isNaN(parsed.getTime())
@@ -94,6 +93,21 @@ function cleanDate(value) {
     throw new HttpError(400, "核验日期格式无效。");
   }
   return date;
+}
+
+function cleanEnum(value, label, allowed, fallback) {
+  const selected = cleanText(value ?? fallback, label, 30);
+  if (!allowed.has(selected)) throw new HttpError(400, `${label}无效。`);
+  return selected;
+}
+
+function cleanScopes(value) {
+  if (!Array.isArray(value)) throw new HttpError(400, "核验范围格式无效。");
+  const scopes = [...new Set(value.map((scope) => String(scope || "").trim()).filter(Boolean))];
+  if (scopes.some((scope) => !allowedVerificationScopes.has(scope))) {
+    throw new HttpError(400, "核验范围包含无效项目。");
+  }
+  return scopes;
 }
 
 function slugFromUrl(url) {
@@ -124,7 +138,27 @@ async function readSiteData() {
   };
 }
 
-function normalizeSite(input, sites, existingId = "") {
+function normalizeLegacySite(site) {
+  const legacyStatus = String(site.status || "");
+  return {
+    ...site,
+    pageStatus: allowedPageStatuses.has(site.pageStatus)
+      ? site.pageStatus
+      : (["verified", "limited"].includes(legacyStatus) ? "reachable" : "pending"),
+    registrationStatus: allowedRegistrationStatuses.has(site.registrationStatus) ? site.registrationStatus : "unknown",
+    serviceStatus: allowedServiceStatuses.has(site.serviceStatus)
+      ? site.serviceStatus
+      : (legacyStatus === "limited" ? "limited" : "unknown"),
+    verificationScope: Array.isArray(site.verificationScope)
+      ? [...new Set(site.verificationScope.filter((scope) => allowedVerificationScopes.has(scope)))]
+      : (["verified", "limited"].includes(legacyStatus) ? ["homepage"] : []),
+    archived: site.archived === true,
+    archivedAt: String(site.archivedAt || ""),
+    archiveReason: String(site.archiveReason || "")
+  };
+}
+
+function normalizeSite(input, sites, existingId = "", existingSite = null) {
   const url = cleanUrl(input.url);
   if (sites.some((site) => {
     try { return site.id !== existingId && new URL(site.url).href === url; } catch { return false; }
@@ -133,16 +167,24 @@ function normalizeSite(input, sites, existingId = "") {
   }
 
   const name = cleanText(input.name, "站点名称", 60);
-  const status = cleanText(input.status, "可用状态", 20);
-  if (!allowedStatuses.has(status)) throw new HttpError(400, "可用状态无效。");
   if (typeof input.isNonprofit !== "boolean" || typeof input.hasCheckIn !== "boolean") {
     throw new HttpError(400, "请明确选择站点属性和签到能力。");
   }
+
+  const pageStatus = cleanEnum(input.pageStatus, "页面状态", allowedPageStatuses, "pending");
+  const registrationStatus = cleanEnum(input.registrationStatus, "注册状态", allowedRegistrationStatuses, "unknown");
+  const serviceStatus = cleanEnum(input.serviceStatus, "服务状态", allowedServiceStatuses, "unknown");
+  const verificationScope = cleanScopes(input.verificationScope ?? []);
+  const hasVerification = pageStatus !== "pending"
+    || registrationStatus !== "unknown"
+    || serviceStatus !== "unknown"
+    || verificationScope.length > 0;
 
   const accent = cleanText(input.accent, "卡片颜色", 7);
   if (!/^#[0-9a-f]{6}$/i.test(accent)) throw new HttpError(400, "卡片颜色格式无效。");
 
   return {
+    ...(existingSite && typeof existingSite === "object" ? existingSite : {}),
     id: existingId || uniqueId(slugFromUrl(url), sites),
     name,
     initials: cleanText(input.initials, "站点简称", 8, { required: false }) || Array.from(name).slice(0, 2).join(""),
@@ -152,10 +194,23 @@ function normalizeSite(input, sites, existingId = "") {
     features: cleanList(input.features, "特点", { maximum: 8 }),
     isNonprofit: input.isNonprofit,
     hasCheckIn: input.hasCheckIn,
-    status,
-    statusLabel: statusLabels[status],
-    lastVerified: cleanDate(input.lastVerified),
-    accent: accent.toLowerCase()
+    pageStatus,
+    registrationStatus,
+    serviceStatus,
+    verificationScope,
+    lastVerified: cleanDate(input.lastVerified, { required: hasVerification }),
+    accent: accent.toLowerCase(),
+    archived: existingSite?.archived === true,
+    archivedAt: String(existingSite?.archivedAt || ""),
+    archiveReason: String(existingSite?.archiveReason || "")
+  };
+}
+
+function siteCounts(sites) {
+  return {
+    count: sites.length,
+    activeCount: sites.filter((site) => site.archived !== true).length,
+    archivedCount: sites.filter((site) => site.archived === true).length
   };
 }
 
@@ -194,22 +249,20 @@ async function readJsonBody(request) {
 async function handleSiteApi(request, response, siteId = "") {
   if (!siteId && request.method === "GET") {
     const { sites } = await readSiteData();
-    sendJson(response, 200, { count: sites.length, sites });
+    const normalizedSites = sites.map(normalizeLegacySite);
+    sendJson(response, 200, { ...siteCounts(normalizedSites), sites: normalizedSites });
     return;
   }
 
   const isCreate = !siteId && request.method === "POST";
   const isUpdate = Boolean(siteId) && request.method === "PUT";
-  const isDelete = Boolean(siteId) && request.method === "DELETE";
-  if (!isCreate && !isUpdate && !isDelete) throw new HttpError(405, "不支持这个请求方法。");
+  const isArchiveChange = Boolean(siteId) && request.method === "PATCH";
+  if (!isCreate && !isUpdate && !isArchiveChange) throw new HttpError(405, "不支持这个请求方法。");
 
-  let input;
-  if (!isDelete) {
-    if (!String(request.headers["content-type"] || "").toLowerCase().startsWith("application/json")) {
-      throw new HttpError(415, "提交内容必须使用 JSON 格式。");
-    }
-    input = await readJsonBody(request);
+  if (!String(request.headers["content-type"] || "").toLowerCase().startsWith("application/json")) {
+    throw new HttpError(415, "提交内容必须使用 JSON 格式。");
   }
+  const input = await readJsonBody(request);
 
   const result = await queueMutation(async () => {
     const { meta, sites } = await readSiteData();
@@ -217,23 +270,40 @@ async function handleSiteApi(request, response, siteId = "") {
       cleanText(siteId, "站点 ID", 100);
       const index = sites.findIndex((site) => site.id === siteId);
       if (index < 0) throw new HttpError(404, "没有找到要操作的站点。");
-      if (isDelete) {
-        const removed = sites[index];
-        const nextSites = sites.filter((site) => site.id !== siteId);
+      if (isArchiveChange) {
+        if (typeof input.archived !== "boolean") throw new HttpError(400, "请明确选择归档或恢复。");
+        const current = sites[index];
+        const archiveReason = input.archived
+          ? cleanText(input.archiveReason, "归档原因", 180)
+          : "";
+        const site = {
+          ...current,
+          archived: input.archived,
+          archivedAt: input.archived ? localDate() : "",
+          archiveReason
+        };
+        const nextSites = sites.map((candidate) => candidate.id === siteId ? site : candidate);
         await writeFile(sitesFile, serializeSiteData(meta, nextSites), "utf8");
-        return { status: 200, body: { message: `已删除「${removed.name}」`, count: nextSites.length } };
+        return {
+          status: 200,
+          body: {
+            message: input.archived ? `已归档「${site.name}」` : `已恢复「${site.name}」`,
+            site: normalizeLegacySite(site),
+            ...siteCounts(nextSites)
+          }
+        };
       }
 
-      const site = normalizeSite(input, sites, siteId);
+      const site = normalizeSite(input, sites, siteId, sites[index]);
       const nextSites = sites.map((candidate) => candidate.id === siteId ? site : candidate);
       await writeFile(sitesFile, serializeSiteData(meta, nextSites), "utf8");
-      return { status: 200, body: { message: `已更新「${site.name}」`, site, count: nextSites.length } };
+      return { status: 200, body: { message: `已更新「${site.name}」`, site, ...siteCounts(nextSites) } };
     }
 
     const site = normalizeSite(input, sites);
     const nextSites = [...sites, site];
     await writeFile(sitesFile, serializeSiteData(meta, nextSites), "utf8");
-    return { status: 201, body: { message: `已添加「${site.name}」`, site, count: nextSites.length } };
+    return { status: 201, body: { message: `已添加「${site.name}」`, site, ...siteCounts(nextSites) } };
   });
 
   sendJson(response, result.status, result.body);
@@ -260,7 +330,7 @@ function adminPage() {
     .layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:clamp(36px,7vw,90px)}.intro{position:sticky;top:30px;align-self:start}.eyebrow{margin:0 0 12px;color:var(--accent);font:700 10px/1 Bahnschrift,sans-serif;letter-spacing:.18em}.intro h1{margin:0;font-family:var(--display);font-size:clamp(46px,7vw,76px);font-weight:500;line-height:1.02}.intro p{max-width:340px;margin:26px 0;color:var(--muted);font-size:13px}.local-note{padding:15px 16px;border-left:3px solid var(--flare);background:color-mix(in srgb,var(--flare) 9%,transparent);font-size:12px}.count{color:var(--accent);font-weight:800}
     form{scroll-margin-top:24px;padding:clamp(24px,5vw,46px);border:1px solid var(--line);border-radius:28px 28px 8px 28px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.15)}.form-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--line)}.form-mode{margin:0;color:var(--accent);font:700 10px/1 Bahnschrift,sans-serif;letter-spacing:.16em}.cancel-edit{padding:7px 12px;cursor:pointer;color:var(--muted);border:1px solid var(--line);border-radius:999px;background:transparent;font:700 10px var(--body)}.cancel-edit:hover{color:var(--paper);border-color:var(--paper)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.wide{grid-column:1/-1}label>span,legend{display:block;margin-bottom:7px;color:var(--muted);font-size:10px;letter-spacing:.06em}input,textarea,select{width:100%;min-height:48px;padding:11px 13px;color:var(--paper);border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;outline:none}textarea{min-height:110px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}input[type="color"]{padding:6px;cursor:pointer}fieldset{min-width:0;margin:0;padding:0;border:0}.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choice{position:relative}.choice input{position:absolute;opacity:0;pointer-events:none}.choice span{display:grid;place-items:center;min-height:48px;margin:0;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:12px}.choice input:checked+span{color:var(--accent-ink);border-color:var(--accent);background:var(--accent);font-weight:700}
     .actions{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}.message{min-height:22px;margin:0;color:var(--muted);font-size:12px}.message.error{color:var(--error)}.message.success{color:var(--accent)}.primary-button{min-width:150px;height:48px;padding:0 20px;cursor:pointer;color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;background:var(--accent);font:700 12px var(--body)}.primary-button:hover{filter:brightness(1.06)}button:disabled{cursor:wait;opacity:.6}
-    .desk{margin-top:70px;padding-top:34px;border-top:1px solid var(--line)}.desk-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.desk-head h2{margin:5px 0 0;font-family:var(--display);font-size:clamp(32px,5vw,48px);font-weight:500}.desk-head p{margin:0;color:var(--muted);font-size:12px}.site-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.manage-card{position:relative;display:grid;grid-template-columns:1fr auto;gap:18px;min-width:0;padding:22px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 90%,transparent);overflow:hidden}.manage-card:before{position:absolute;top:0;right:0;left:0;height:3px;content:"";background:var(--card-accent,var(--accent))}.manage-copy{min-width:0}.manage-title{display:flex;align-items:center;gap:11px;min-width:0}.manage-avatar{display:grid;flex:0 0 auto;place-items:center;width:38px;height:38px;color:#11180c;background:var(--card-accent,var(--accent));border-radius:11px 11px 11px 3px;font:800 11px Bahnschrift,sans-serif}.manage-title h3{overflow:hidden;margin:0;font-family:var(--display);font-size:19px;text-overflow:ellipsis;white-space:nowrap}.manage-domain{display:block;overflow:hidden;color:var(--muted);font:9px Bahnschrift,sans-serif;letter-spacing:.05em;text-overflow:ellipsis;white-space:nowrap}.manage-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.manage-chip{padding:3px 7px;color:var(--muted);border:1px solid var(--line);border-radius:999px;font-size:9px}.manage-actions{display:flex;align-items:flex-start;gap:7px}.manage-button{height:34px;padding:0 11px;cursor:pointer;border-radius:999px;background:transparent;font:700 10px var(--body)}.manage-edit{color:var(--accent);border:1px solid var(--accent)}.manage-delete{color:var(--error);border:1px solid color-mix(in srgb,var(--error) 50%,transparent)}.manage-delete:hover{color:#fff;background:var(--error)}.empty-list{grid-column:1/-1;margin:0;padding:50px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:18px;text-align:center;font-size:13px}
+    .desk{margin-top:70px;padding-top:34px;border-top:1px solid var(--line)}.desk.archive-desk{margin-top:48px}.desk-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.desk-head h2{margin:5px 0 0;font-family:var(--display);font-size:clamp(32px,5vw,48px);font-weight:500}.desk-head p{margin:0;color:var(--muted);font-size:12px}.site-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.manage-card{position:relative;display:grid;grid-template-columns:1fr auto;gap:18px;min-width:0;padding:22px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 90%,transparent);overflow:hidden}.manage-card.is-archived{border-style:dashed;opacity:.86}.manage-card:before{position:absolute;top:0;right:0;left:0;height:3px;content:"";background:var(--card-accent,var(--accent))}.manage-card.is-archived:before{background:var(--muted)}.manage-copy{min-width:0}.manage-title{display:flex;align-items:center;gap:11px;min-width:0}.manage-avatar{display:grid;flex:0 0 auto;place-items:center;width:38px;height:38px;color:var(--card-ink,#11180c);background:var(--card-accent,var(--accent));border-radius:11px 11px 11px 3px;font:800 11px Bahnschrift,sans-serif}.manage-title h3{overflow:hidden;margin:0;font-family:var(--display);font-size:19px;text-overflow:ellipsis;white-space:nowrap}.manage-domain{display:block;overflow:hidden;color:var(--muted);font:9px Bahnschrift,sans-serif;letter-spacing:.05em;text-overflow:ellipsis;white-space:nowrap}.manage-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.manage-chip{padding:3px 7px;color:var(--muted);border:1px solid var(--line);border-radius:999px;font-size:9px}.manage-actions{display:flex;align-items:flex-start;gap:7px}.manage-button{height:34px;padding:0 11px;cursor:pointer;border-radius:999px;background:transparent;font:700 10px var(--body)}.manage-edit{color:var(--accent);border:1px solid var(--accent)}.manage-archive{color:var(--error);border:1px solid color-mix(in srgb,var(--error) 50%,transparent)}.manage-archive:hover{color:#fff;background:var(--error)}.manage-restore{color:var(--accent);border:1px solid var(--accent)}.manage-restore:hover{color:var(--accent-ink);background:var(--accent)}.empty-list{grid-column:1/-1;margin:0;padding:50px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:18px;text-align:center;font-size:13px}
     @media(max-width:760px){.layout{grid-template-columns:1fr}.intro{position:static}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.actions{align-items:stretch;flex-direction:column}.actions .primary-button{width:100%}.site-list{grid-template-columns:1fr}}@media(max-width:440px){.shell{width:min(100% - 22px,1040px)}form{padding:22px 16px}.choice-row{grid-template-columns:1fr}.topbar{margin-bottom:34px}.desk-head{align-items:flex-start;flex-direction:column}.manage-card{grid-template-columns:1fr}.manage-actions{justify-content:flex-end}}
   </style>
   <script>try{const t=localStorage.getItem("token-harbor-theme");if(t==="light")document.documentElement.dataset.theme="light"}catch{}</script>
@@ -272,8 +342,8 @@ function adminPage() {
       <aside class="intro">
         <p class="eyebrow">LOCAL ONLY / 仅本机</p>
         <h1>管理每一条<br>新航线。</h1>
-        <p>新增、修改和删除都会直接写入本地 <code>sites.js</code>。返回清单并刷新即可看到结果。</p>
-        <div class="local-note">这个入口只由本地预览服务器生成，不会出现在 GitHub Pages。当前已收录 <b id="siteCount" class="count">—</b> 个站点。</div>
+        <p>新增、修改、归档和恢复都会直接写入本地 <code>sites.js</code>。归档不会抹掉历史记录。</p>
+        <div class="local-note">这个入口只由本地预览服务器生成，不会出现在 GitHub Pages。在列 <b id="siteCount" class="count">—</b> 个，已归档 <b id="archivedCount" class="count">—</b> 个。</div>
       </aside>
       <form id="siteForm">
         <div class="form-head"><p id="formMode" class="form-mode">NEW ROUTE / 新增站点</p><button id="cancelEdit" class="cancel-edit" type="button" hidden>取消编辑</button></div>
@@ -286,16 +356,23 @@ function adminPage() {
           <label><span>站点特点（逗号分隔）</span><input name="features" placeholder="低倍率, 支持充值"></label>
           <fieldset><legend>站点属性 *</legend><div class="choice-row"><label class="choice"><input type="radio" name="isNonprofit" value="true" required><span>公益站</span></label><label class="choice"><input type="radio" name="isNonprofit" value="false"><span>非公益站</span></label></div></fieldset>
           <fieldset><legend>签到能力 *</legend><div class="choice-row"><label class="choice"><input type="radio" name="hasCheckIn" value="true" required><span>可签到</span></label><label class="choice"><input type="radio" name="hasCheckIn" value="false"><span>不可签到</span></label></div></fieldset>
-          <label><span>可用状态 *</span><select name="status" required><option value="verified">近期可访问</option><option value="limited">有限可用</option><option value="watch">待核验</option></select></label>
-          <label><span>核验日期 *</span><input name="lastVerified" required type="date"></label>
+          <label><span>页面状态 *</span><select name="pageStatus" required><option value="pending">待核验</option><option value="reachable">页面可访问</option><option value="unreachable">页面异常</option></select></label>
+          <label><span>注册状态 *</span><select name="registrationStatus" required><option value="unknown">待核验</option><option value="open">开放注册</option><option value="invite">需要邀请码</option><option value="paused">暂停注册</option></select></label>
+          <label><span>服务状态 *</span><select name="serviceStatus" required><option value="unknown">待核验</option><option value="normal">服务正常</option><option value="limited">有限可用</option><option value="unstable">服务波动</option></select></label>
+          <label><span>核验日期（完成任一核验后必填）</span><input name="lastVerified" type="date"></label>
+          <fieldset class="wide"><legend>已完成的核验范围</legend><div class="choice-row"><label class="choice"><input type="checkbox" name="verificationScope" value="homepage"><span>主页</span></label><label class="choice"><input type="checkbox" name="verificationScope" value="registration"><span>注册</span></label><label class="choice"><input type="checkbox" name="verificationScope" value="checkin"><span>签到</span></label><label class="choice"><input type="checkbox" name="verificationScope" value="model"><span>模型调用</span></label></div></fieldset>
           <label><span>卡片颜色</span><input name="accent" type="color" value="#ad4f32"></label>
         </div>
         <div class="actions"><p id="message" class="message" role="status" aria-live="polite"></p><button id="submitButton" class="primary-button" type="submit">写入站点清单 ＋</button></div>
       </form>
     </div>
     <section class="desk" aria-labelledby="deskTitle">
-      <header class="desk-head"><div><p class="eyebrow">ROUTE CONTROL / 航线维护</p><h2 id="deskTitle">已收录站点</h2></div><p>编辑会保留原 ID 与列表位置；删除后不可从页面撤销。</p></header>
+      <header class="desk-head"><div><p class="eyebrow">ROUTE CONTROL / 航线维护</p><h2 id="deskTitle">在列站点</h2></div><p>编辑会保留原 ID 与列表位置；归档后可恢复。</p></header>
       <div id="siteList" class="site-list"><p id="emptyList" class="empty-list">暂时没有站点，先填写上方表单。</p></div>
+    </section>
+    <section class="desk archive-desk" aria-labelledby="archiveDeskTitle">
+      <header class="desk-head"><div><p class="eyebrow">ARCHIVE LOG / 历史记录</p><h2 id="archiveDeskTitle">已归档站点</h2></div><p>归档记录不会出现在主清单，但会保留并可恢复。</p></header>
+      <div id="archivedSiteList" class="site-list"><p id="emptyArchiveList" class="empty-list">目前没有归档记录。</p></div>
     </section>
   </main>
   <script>
@@ -303,47 +380,62 @@ function adminPage() {
     const message=document.querySelector("#message");
     const button=document.querySelector("#submitButton");
     const count=document.querySelector("#siteCount");
+    const archivedCount=document.querySelector("#archivedCount");
     const formMode=document.querySelector("#formMode");
     const cancelEdit=document.querySelector("#cancelEdit");
     const siteList=document.querySelector("#siteList");
+    const archivedSiteList=document.querySelector("#archivedSiteList");
     const emptyList=document.querySelector("#emptyList");
-    const dateInput=form.elements.lastVerified;
+    const emptyArchiveList=document.querySelector("#emptyArchiveList");
     let sites=[];
     let editingId="";
     const splitList=(value)=>value.split(/[,，]/).map((item)=>item.trim()).filter(Boolean);
-    const setToday=()=>{const now=new Date();dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-")};
     const setMessage=(text,type="")=>{message.className="message"+(type?" "+type:"");message.textContent=text};
     const makeChip=(text)=>{const chip=document.createElement("span");chip.className="manage-chip";chip.textContent=text;return chip};
-    const renderSites=()=>{
-      siteList.textContent="";
-      if(sites.length===0){siteList.appendChild(emptyList);return}
-      sites.forEach((site)=>{
-        const card=document.createElement("article");card.className="manage-card";card.style.setProperty("--card-accent",site.accent||"var(--accent)");
-        const copy=document.createElement("div");copy.className="manage-copy";
-        const title=document.createElement("div");title.className="manage-title";
-        const avatar=document.createElement("span");avatar.className="manage-avatar";avatar.textContent=site.initials||site.name.slice(0,2);
-        const titleCopy=document.createElement("div");titleCopy.style.minWidth="0";
-        const heading=document.createElement("h3");heading.textContent=site.name;
-        const domain=document.createElement("span");domain.className="manage-domain";try{domain.textContent=new URL(site.url).hostname}catch{domain.textContent=site.url}
-        titleCopy.append(heading,domain);title.append(avatar,titleCopy);
-        const meta=document.createElement("div");meta.className="manage-meta";
-        meta.append(makeChip(site.isNonprofit?"公益站":"非公益"),makeChip(site.hasCheckIn?"可签到":"不可签到"),makeChip(site.statusLabel||"待核验"));
-        copy.append(title,meta);
-        const actions=document.createElement("div");actions.className="manage-actions";
+    const pageLabels={pending:"页面待核",reachable:"页面可达",unreachable:"页面异常"};
+    const registrationLabels={unknown:"注册待核",open:"注册开放",invite:"需邀请码",paused:"注册暂停"};
+    const serviceLabels={unknown:"服务待核",normal:"服务正常",limited:"有限可用",unstable:"服务波动"};
+    const luminance=(hex)=>{const c=[1,3,5].map((i)=>parseInt(hex.slice(i,i+2),16)/255).map((v)=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+    const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+    const pickInk=(accent)=>contrast(accent,"#000000")>=contrast(accent,"#ffffff")?"#000000":"#ffffff";
+    const renderCard=(site,isArchived)=>{
+      const card=document.createElement("article");card.className="manage-card"+(isArchived?" is-archived":"");
+      const accent=/^#[0-9a-f]{6}$/i.test(site.accent||"")?site.accent:"#ad4f32";card.style.setProperty("--card-accent",accent);card.style.setProperty("--card-ink",pickInk(accent));
+      const copy=document.createElement("div");copy.className="manage-copy";
+      const title=document.createElement("div");title.className="manage-title";
+      const avatar=document.createElement("span");avatar.className="manage-avatar";avatar.textContent=site.initials||site.name.slice(0,2);
+      const titleCopy=document.createElement("div");titleCopy.style.minWidth="0";
+      const heading=document.createElement("h3");heading.textContent=site.name;
+      const domain=document.createElement("span");domain.className="manage-domain";try{domain.textContent=new URL(site.url).hostname}catch{domain.textContent=site.url}
+      titleCopy.append(heading,domain);title.append(avatar,titleCopy);
+      const meta=document.createElement("div");meta.className="manage-meta";
+      meta.append(makeChip(site.isNonprofit?"公益站":"非公益"),makeChip(site.hasCheckIn?"可签到":"不可签到"),makeChip(pageLabels[site.pageStatus]||"页面待核"),makeChip(registrationLabels[site.registrationStatus]||"注册待核"),makeChip(serviceLabels[site.serviceStatus]||"服务待核"));
+      if(isArchived)meta.append(makeChip("归档："+(site.archiveReason||"未记录原因")));
+      copy.append(title,meta);
+      const actions=document.createElement("div");actions.className="manage-actions";
+      if(isArchived){
+        const restore=document.createElement("button");restore.type="button";restore.className="manage-button manage-restore";restore.textContent="恢复";restore.addEventListener("click",()=>changeArchive(site,false));actions.append(restore);
+      }else{
         const edit=document.createElement("button");edit.type="button";edit.className="manage-button manage-edit";edit.textContent="编辑";edit.addEventListener("click",()=>startEdit(site));
-        const remove=document.createElement("button");remove.type="button";remove.className="manage-button manage-delete";remove.textContent="删除";remove.addEventListener("click",()=>deleteSite(site));
-        actions.append(edit,remove);card.append(copy,actions);siteList.appendChild(card);
-      });
+        const archive=document.createElement("button");archive.type="button";archive.className="manage-button manage-archive";archive.textContent="归档";archive.addEventListener("click",()=>changeArchive(site,true));actions.append(edit,archive);
+      }
+      card.append(copy,actions);return card;
+    };
+    const renderSites=()=>{
+      const active=sites.filter((site)=>!site.archived);const archived=sites.filter((site)=>site.archived);
+      siteList.textContent="";archivedSiteList.textContent="";
+      if(active.length===0)siteList.appendChild(emptyList);else active.forEach((site)=>siteList.appendChild(renderCard(site,false)));
+      if(archived.length===0)archivedSiteList.appendChild(emptyArchiveList);else archived.forEach((site)=>archivedSiteList.appendChild(renderCard(site,true)));
     };
     const loadSites=async()=>{
       try{
         const response=await fetch("/__api/sites");const data=await response.json();
         if(!response.ok)throw new Error(data.message||"读取站点失败");
-        sites=Array.isArray(data.sites)?data.sites:[];count.textContent=data.count;renderSites();
-      }catch(error){count.textContent="?";setMessage(error.message||"读取站点失败。","error")}
+        sites=Array.isArray(data.sites)?data.sites:[];count.textContent=data.activeCount;archivedCount.textContent=data.archivedCount;renderSites();
+      }catch(error){count.textContent="?";archivedCount.textContent="?";setMessage(error.message||"读取站点失败。","error")}
     };
     const resetForm=(clearMessage=true)=>{
-      editingId="";form.reset();setToday();form.elements.accent.value="#ad4f32";
+      editingId="";form.reset();form.elements.pageStatus.value="pending";form.elements.registrationStatus.value="unknown";form.elements.serviceStatus.value="unknown";form.elements.lastVerified.value="";form.elements.accent.value="#ad4f32";
       formMode.textContent="NEW ROUTE / 新增站点";cancelEdit.hidden=true;button.textContent="写入站点清单 ＋";
       if(clearMessage)setMessage("");
     };
@@ -353,18 +445,21 @@ function adminPage() {
       form.elements.description.value=site.description||"";form.elements.models.value=(site.models||[]).join(", ");form.elements.features.value=(site.features||[]).join(", ");
       const nonprofit=form.querySelector('[name="isNonprofit"][value="'+String(Boolean(site.isNonprofit))+'"]');if(nonprofit)nonprofit.checked=true;
       const checkIn=form.querySelector('[name="hasCheckIn"][value="'+String(Boolean(site.hasCheckIn))+'"]');if(checkIn)checkIn.checked=true;
-      form.elements.status.value=site.status||"watch";form.elements.lastVerified.value=site.lastVerified||"";form.elements.accent.value=site.accent||"#ad4f32";
+      form.elements.pageStatus.value=site.pageStatus||"pending";form.elements.registrationStatus.value=site.registrationStatus||"unknown";form.elements.serviceStatus.value=site.serviceStatus||"unknown";form.elements.lastVerified.value=site.lastVerified||"";form.elements.accent.value=site.accent||"#ad4f32";
+      form.querySelectorAll('[name="verificationScope"]').forEach((scope)=>{scope.checked=(site.verificationScope||[]).includes(scope.value)});
       formMode.textContent="EDIT ROUTE / 编辑「"+site.name+"」";cancelEdit.hidden=false;button.textContent="保存修改 ✓";setMessage("修改后保存会直接更新 sites.js。 ");
       form.scrollIntoView({behavior:"smooth",block:"start"});
     };
-    const deleteSite=async(site)=>{
-      if(!window.confirm("确定删除「"+site.name+"」吗？删除后页面内无法撤销。"))return;
-      setMessage("正在删除「"+site.name+"」…");
+    const changeArchive=async(site,archived)=>{
+      let archiveReason="";
+      if(archived){archiveReason=window.prompt("请输入归档「"+site.name+"」的原因：",site.archiveReason||"站点失效或停止收录");if(archiveReason===null)return;archiveReason=archiveReason.trim();if(!archiveReason){setMessage("归档原因不能为空。","error");return}}
+      else if(!window.confirm("确定恢复「"+site.name+"」到公开清单吗？"))return;
+      setMessage(archived?"正在归档「"+site.name+"」…":"正在恢复「"+site.name+"」…");
       try{
-        const response=await fetch("/__api/sites/"+encodeURIComponent(site.id),{method:"DELETE"});const result=await response.json();
-        if(!response.ok)throw new Error(result.message||"删除失败");
+        const response=await fetch("/__api/sites/"+encodeURIComponent(site.id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({archived,archiveReason})});const result=await response.json();
+        if(!response.ok)throw new Error(result.message||(archived?"归档失败":"恢复失败"));
         if(editingId===site.id)resetForm(false);setMessage(result.message,"success");await loadSites();
-      }catch(error){setMessage(error.message||"删除失败，请重试。","error")}
+      }catch(error){setMessage(error.message||(archived?"归档失败，请重试。":"恢复失败，请重试。"),"error")}
     };
     cancelEdit.addEventListener("click",()=>resetForm());
     resetForm();loadSites();
@@ -372,7 +467,7 @@ function adminPage() {
       event.preventDefault();
       setMessage(editingId?"正在保存修改…":"正在写入…");button.disabled=true;
       const data=new FormData(form);
-      const payload={name:data.get("name"),initials:data.get("initials"),url:data.get("url"),description:data.get("description"),models:splitList(data.get("models")),features:splitList(data.get("features")),isNonprofit:data.get("isNonprofit")==="true",hasCheckIn:data.get("hasCheckIn")==="true",status:data.get("status"),lastVerified:data.get("lastVerified"),accent:data.get("accent")};
+      const payload={name:data.get("name"),initials:data.get("initials"),url:data.get("url"),description:data.get("description"),models:splitList(data.get("models")),features:splitList(data.get("features")),isNonprofit:data.get("isNonprofit")==="true",hasCheckIn:data.get("hasCheckIn")==="true",pageStatus:data.get("pageStatus"),registrationStatus:data.get("registrationStatus"),serviceStatus:data.get("serviceStatus"),verificationScope:data.getAll("verificationScope"),lastVerified:data.get("lastVerified"),accent:data.get("accent")};
       try{
         const endpoint=editingId?"/__api/sites/"+encodeURIComponent(editingId):"/__api/sites";
         const response=await fetch(endpoint,{method:editingId?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});

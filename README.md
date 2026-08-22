@@ -4,11 +4,13 @@
 
 ## 功能
 
-- 搜索站点、模型和特点
+- 首屏搜索站点、模型和特点，并提供 Claude、GPT、公益可签到快捷入口
 - 按“公益 / 非公益”和“可签到 / 不可签到”两个独立维度组合筛选
-- 按推荐、核验日期或名称排序
+- 按状态、核验日期或名称排序
 - 一键复制站点网址
-- 投稿表单在本地生成 Markdown，不收集任何凭据
+- 投稿表单直接打开 `cjmarklll/token-harbor` 的 GitHub Issue，并预填标题与内容
+- 页面、注册、服务和核验范围分别记录，新增默认“待核验”
+- 站点支持归档与恢复，公开页面保留历史归档
 - Claude 风格暖色浅色主题、原有暗色主题与右上至左下的切换动画
 - 移动端适配与减少动态效果支持
 - 不依赖框架、CDN、数据库或构建工具
@@ -38,13 +40,14 @@ npm run preview
 http://127.0.0.1:4180/__admin
 ```
 
-管理页支持新增、编辑和删除：
+管理页支持新增、编辑、归档和恢复：
 
 - 直接把站点追加到本地 `sites.js`
 - 从“已收录站点”列表点击“编辑”，表单会自动回填，保存时保留原 ID 和位置
-- 点击“删除”并确认后，从 `sites.js` 中移除对应站点
+- 点击“归档”并填写原因后，站点从主清单移入历史归档；可随时点击“恢复”
 - 根据站点域名自动生成唯一 ID
-- 自动填写状态文案并更新资料日期
+- 新增站点默认处于待核验状态，不会自动填写核验日期
+- 完成主页、注册、签到或模型核验后，可分别勾选核验范围
 - 拒绝重复网址和不完整字段
 
 返回首页或刷新页面即可看到新站点。新增完成后建议执行一次 `npm run check`，再把更新后的 `sites.js` 提交到 GitHub。
@@ -53,7 +56,7 @@ http://127.0.0.1:4180/__admin
 
 ## 增删站点
 
-所有站点资料最终都会保存在 `sites.js` 的 `window.TOKEN_HARBOR_SITES` 数组中。目前数组为空，不包含任何演示或预置站点。如果本地表单不可用，也可以手动加入对象：
+所有站点资料最终都会保存在 `sites.js` 的 `window.TOKEN_HARBOR_SITES` 数组中。如果本地表单不可用，也可以手动加入对象：
 
 ```js
 {
@@ -66,10 +69,15 @@ http://127.0.0.1:4180/__admin
   features: ["多模型", "按量计费"],
   isNonprofit: false,
   hasCheckIn: true,
-  status: "verified",
-  statusLabel: "近期可访问",
-  lastVerified: "2026-08-20",
-  accent: "#ad4f32"
+  pageStatus: "pending",
+  registrationStatus: "unknown",
+  serviceStatus: "unknown",
+  verificationScope: [],
+  lastVerified: "",
+  accent: "#ad4f32",
+  archived: false,
+  archivedAt: "",
+  archiveReason: ""
 }
 ```
 
@@ -78,7 +86,16 @@ http://127.0.0.1:4180/__admin
 - `isNonprofit: true`：公益站；`false`：非公益站
 - `hasCheckIn: true`：支持签到；`false`：不支持签到
 
-可用状态：`verified`、`limited`、`watch`。
+核验字段：
+
+- `pageStatus`：`pending`、`reachable`、`unreachable`
+- `registrationStatus`：`unknown`、`open`、`invite`、`paused`
+- `serviceStatus`：`unknown`、`normal`、`limited`、`unstable`
+- `verificationScope`：可包含 `homepage`、`registration`、`checkin`、`model`
+- 只要完成任意核验，就必须填写 `lastVerified`
+- `archived: true` 表示归档；归档记录不会从文件中删除
+
+旧版 `status` 数据仍可正常读取，并会以保守方式显示：只确认页面可访问，不推断注册、签到或模型已经实测。
 
 每次更新数据后，也请修改 `TOKEN_HARBOR_META.updatedAt`。不要将 API Key、Cookie、账号、兑换码或后台入口写进仓库。
 
@@ -95,6 +112,16 @@ http://127.0.0.1:4180/__admin
 成功后，Pages 页面会显示公开网址。仓库已包含 `.github/workflows/pages.yml`，不需要额外构建配置。
 
 > 如果你把 `token-harbor` 保留为另一个仓库的子文件夹，GitHub 不会读取子文件夹里的 `.github` 工作流。部署时请把本文件夹内容放到目标仓库根目录，或在父仓库根目录单独配置 Pages 工作流。
+
+## 公开投稿
+
+公开页面的“投稿收录”表单不会在本站保存数据。填写完成后，浏览器会跳转到：
+
+```text
+https://github.com/cjmarklll/token-harbor/issues/new
+```
+
+Issue 标题和正文会自动预填。投稿者需要登录自己的 GitHub 账号并点击最终的“Submit new issue”；这一步由 GitHub 完成。
 
 ## 内容边界
 

@@ -4,7 +4,7 @@
  */
 
 window.TOKEN_HARBOR_META = {
-  "updatedAt": "2026-08-21",
+  "updatedAt": "2026-08-22",
   "sourceLabel": "站长维护",
   "sourceUrl": ""
 };
@@ -542,7 +542,7 @@ window.TOKEN_HARBOR_SITES = [
     "name": "一梦五千年",
     "initials": "一梦",
     "url": "https://fapi.leileihog.top/sign-up?aff=YacD",
-    "description": "模型不少稳定性一般晚上会关站",
+    "description": "模型不少稳定性一般晚上会关站,限时注册",
     "models": [
       "claude",
       "gpt"
@@ -635,8 +635,8 @@ window.TOKEN_HARBOR_SITES = [
     ],
     "isNonprofit": true,
     "hasCheckIn": true,
-    "status": "verified",
-    "statusLabel": "近期可访问",
+    "status": "limited",
+    "statusLabel": "有限可用",
     "lastVerified": "2026-08-21",
     "accent": "#f5006a"
   },
@@ -680,5 +680,24 @@ window.TOKEN_HARBOR_SITES = [
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-21",
     "accent": "#d709ab"
+  },
+  {
+    "id": "ai-huidyun-com",
+    "name": "不语",
+    "initials": "不语",
+    "url": "https://ai.huidyun.com/sign-up?aff=qjCI",
+    "description": "新的半公益，可用所有国模(kimi,qwen,deepseek)\n注册给10刀,拉人给10刀,倍率全部0.3高缓",
+    "models": [
+      "国模"
+    ],
+    "features": [
+      "低倍率"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": false,
+    "status": "verified",
+    "statusLabel": "近期可访问",
+    "lastVerified": "2026-08-22",
+    "accent": "#ad4f32"
   }
 ];

@@ -55,11 +55,13 @@ test("首页引用全部静态资源和关键区域", async () => {
   for (const resource of ["styles.css", "theme-boot.js", "sites.js", "app.js", "favicon.svg"]) {
     assert.match(html, new RegExp(resource.replace(".", "\\.")));
   }
-  for (const id of ["directory", "guide", "principles", "siteGrid", "submitDialog"]) {
+  for (const id of ["directory", "guide", "principles", "siteGrid", "archiveLog", "submitDialog"]) {
     assert.match(html, new RegExp(`id=["']${id}["']`));
   }
   assert.match(html, /id="groupButton"/);
   assert.match(html, /776949306/);
+  assert.ok(html.indexOf('id="searchInput"') < html.indexOf('id="directory"'), "搜索框必须位于目录区之前的首屏");
+  assert.equal((html.match(/data-quick-(?:query|filter)=/g) || []).length, 3);
 });
 
 test("站点数据允许为空，新增项必须结构完整且分类明确", async () => {
@@ -71,7 +73,7 @@ test("站点数据允许为空，新增项必须结构完整且分类明确", as
 
   const ids = new Set();
   for (const site of sites) {
-    assert.ok(site.id && site.name && site.description && site.lastVerified);
+    assert.ok(site.id && site.name && site.description);
     assert.ok(Array.isArray(site.models) && site.models.length > 0);
     assert.equal(typeof site.isNonprofit, "boolean");
     assert.equal(typeof site.hasCheckIn, "boolean");
@@ -80,7 +82,54 @@ test("站点数据允许为空，新增项必须结构完整且分类明确", as
     assert.ok(["http:", "https:"].includes(url.protocol));
     assert.equal(ids.has(site.id), false, `站点 ID 重复：${site.id}`);
     ids.add(site.id);
+    if (site.pageStatus !== undefined) assert.ok(["pending", "reachable", "unreachable"].includes(site.pageStatus));
+    if (site.registrationStatus !== undefined) assert.ok(["unknown", "open", "invite", "paused"].includes(site.registrationStatus));
+    if (site.serviceStatus !== undefined) assert.ok(["unknown", "normal", "limited", "unstable"].includes(site.serviceStatus));
+    if (site.verificationScope !== undefined) {
+      assert.ok(Array.isArray(site.verificationScope));
+      assert.ok(site.verificationScope.every((scope) => ["homepage", "registration", "checkin", "model"].includes(scope)));
+    }
+    if (site.archived !== undefined) assert.equal(typeof site.archived, "boolean");
   }
+});
+
+test("投稿直达 GitHub Issue，首屏搜索与历史归档入口完整", async () => {
+  const [html, app] = await Promise.all(["index.html", "app.js"].map(read));
+  assert.match(html, /前往 GitHub 提交 Issue/);
+  assert.match(html, /id="submitSource" required/);
+  assert.match(app, /https:\/\/github\.com\/cjmarklll\/token-harbor\/issues\/new/);
+  assert.match(app, /searchParams\.set\("title"/);
+  assert.match(app, /searchParams\.set\("body"/);
+  assert.match(app, /window\.location\.assign\(issueUrl\.toString\(\)\)/);
+  assert.match(app, /archivedSites/);
+  assert.match(app, /createArchiveCard/);
+});
+
+test("全部动态卡片颜色都能选择至少 4.5:1 的前景色", async () => {
+  const [source, app, css] = await Promise.all(["sites.js", "app.js", "styles.css"].map(read));
+  const sandbox = { window: {} };
+  runInNewContext(source, sandbox, { filename: "sites.js" });
+  const accents = sandbox.window.TOKEN_HARBOR_SITES.map((site) => site.accent);
+  accents.push("#000000", "#ffffff", "#777777", "#ad4f32");
+
+  const luminance = (hex) => {
+    const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255);
+    const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+    return (0.2126 * linear[0]) + (0.7152 * linear[1]) + (0.0722 * linear[2]);
+  };
+  const contrast = (left, right) => {
+    const values = [luminance(left), luminance(right)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+
+  for (const accent of accents) {
+    assert.match(accent, /^#[0-9a-f]{6}$/i);
+    const best = Math.max(contrast(accent, "#000000"), contrast(accent, "#ffffff"));
+    assert.ok(best >= 4.5, `${accent} 的最佳前景对比度只有 ${best.toFixed(2)}:1`);
+  }
+  assert.match(app, /function accessibleInk/);
+  assert.match(app, /--card-ink/);
+  assert.match(css, /color:\s*var\(--card-ink/);
 });
 
 test("页面没有远程运行时依赖或疑似硬编码密钥", async () => {
@@ -126,6 +175,11 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     const adminHtml = await admin.text();
     assert.match(adminHtml, /id="siteForm"/);
     assert.match(adminHtml, /id="siteList"/);
+    assert.match(adminHtml, /id="archivedSiteList"/);
+    assert.match(adminHtml, /name="pageStatus"/);
+    assert.match(adminHtml, /name="verificationScope"/);
+    assert.match(adminHtml, /归档/);
+    assert.match(adminHtml, /恢复/);
 
     const payload = {
       name: "测试站点",
@@ -136,8 +190,6 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
       features: ["测试"],
       isNonprofit: true,
       hasCheckIn: false,
-      status: "verified",
-      lastVerified: "2026-08-20",
       accent: "#ad4f32"
     };
     const created = await fetch(`${started.baseUrl}/__api/sites`, {
@@ -148,6 +200,14 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     assert.equal(created.status, 201);
     const createdResult = await created.json();
     assert.equal(createdResult.count, initialCount + 1);
+    assert.equal(createdResult.activeCount, initialCount + 1);
+    assert.equal(createdResult.archivedCount, 0);
+    assert.equal(createdResult.site.pageStatus, "pending");
+    assert.equal(createdResult.site.registrationStatus, "unknown");
+    assert.equal(createdResult.site.serviceStatus, "unknown");
+    assert.deepEqual(createdResult.site.verificationScope, []);
+    assert.equal(createdResult.site.lastVerified, "");
+    assert.equal(createdResult.site.archived, false);
     const siteId = createdResult.site.id;
 
     const duplicate = await fetch(`${started.baseUrl}/__api/sites`, {
@@ -160,7 +220,16 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     const updated = await fetch(`${started.baseUrl}/__api/sites/${encodeURIComponent(siteId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...payload, name: "已修改站点", hasCheckIn: true })
+      body: JSON.stringify({
+        ...payload,
+        name: "已修改站点",
+        hasCheckIn: true,
+        pageStatus: "reachable",
+        registrationStatus: "open",
+        serviceStatus: "normal",
+        verificationScope: ["homepage", "registration"],
+        lastVerified: "2026-08-22"
+      })
     });
     assert.equal(updated.status, 200);
     assert.equal((await updated.json()).site.id, siteId);
@@ -177,15 +246,39 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     const generatedSite = sandbox.window.TOKEN_HARBOR_SITES.find((site) => site.id === siteId);
     assert.equal(generatedSite.isNonprofit, true);
     assert.equal(generatedSite.hasCheckIn, true);
+    assert.equal(generatedSite.pageStatus, "reachable");
+    assert.deepEqual([...generatedSite.verificationScope], ["homepage", "registration"]);
 
-    const removed = await fetch(`${started.baseUrl}/__api/sites/${encodeURIComponent(siteId)}`, { method: "DELETE" });
-    assert.equal(removed.status, 200);
-    assert.equal((await removed.json()).count, initialCount);
+    const archived = await fetch(`${started.baseUrl}/__api/sites/${encodeURIComponent(siteId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ archived: true, archiveReason: "自动化测试归档" })
+    });
+    assert.equal(archived.status, 200);
+    const archivedResult = await archived.json();
+    assert.equal(archivedResult.count, initialCount + 1);
+    assert.equal(archivedResult.activeCount, initialCount);
+    assert.equal(archivedResult.archivedCount, 1);
+    assert.equal(archivedResult.site.archived, true);
+    assert.match(archivedResult.site.archivedAt, /^\d{4}-\d{2}-\d{2}$/);
 
-    const afterDelete = await readFile(join(temporaryRoot, "sites.js"), "utf8");
-    const emptySandbox = { window: {} };
-    runInNewContext(afterDelete, emptySandbox, { filename: "sites.js" });
-    assert.equal(emptySandbox.window.TOKEN_HARBOR_SITES.length, initialCount);
+    const afterArchive = await readFile(join(temporaryRoot, "sites.js"), "utf8");
+    const archivedSandbox = { window: {} };
+    runInNewContext(afterArchive, archivedSandbox, { filename: "sites.js" });
+    assert.equal(archivedSandbox.window.TOKEN_HARBOR_SITES.length, initialCount + 1);
+    assert.equal(archivedSandbox.window.TOKEN_HARBOR_SITES.find((site) => site.id === siteId)?.archiveReason, "自动化测试归档");
+
+    const restored = await fetch(`${started.baseUrl}/__api/sites/${encodeURIComponent(siteId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ archived: false, archiveReason: "" })
+    });
+    assert.equal(restored.status, 200);
+    const restoredResult = await restored.json();
+    assert.equal(restoredResult.activeCount, initialCount + 1);
+    assert.equal(restoredResult.archivedCount, 0);
+    assert.equal(restoredResult.site.archived, false);
+    assert.equal(restoredResult.site.archivedAt, "");
   } finally {
     child?.kill();
     await rm(temporaryRoot, { recursive: true, force: true });
