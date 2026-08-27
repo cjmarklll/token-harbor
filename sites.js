@@ -4,7 +4,7 @@
  */
 
 window.TOKEN_HARBOR_META = {
-  "updatedAt": "2026-08-22",
+  "updatedAt": "2026-08-27",
   "sourceLabel": "站长维护",
   "sourceUrl": ""
 };
@@ -29,7 +29,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#ad4f32"
+    "accent": "#ad4f32",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "api-justwoker-icu",
@@ -50,7 +62,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#3268ae"
+    "accent": "#3268ae",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "tabitoken-com",
@@ -70,7 +94,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#aeaa32"
+    "accent": "#aeaa32",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "gorouter-app",
@@ -90,7 +126,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#ae3239"
+    "accent": "#ae3239",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "gy-leyanshi-me",
@@ -110,7 +158,16 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#7d32ae"
+    "accent": "#7d32ae",
+    "pageStatus": "unreachable",
+    "registrationStatus": "open",
+    "serviceStatus": "unknown",
+    "verificationScope": [
+      "homepage"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "true-sota-com",
@@ -129,7 +186,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#aea432"
+    "accent": "#aea432",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "ourchat-shop",
@@ -149,7 +218,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#32ae58"
+    "accent": "#32ae58",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "bizdecipher-com",
@@ -169,7 +250,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#5832ae"
+    "accent": "#5832ae",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "gpt-api456-me",
@@ -188,7 +281,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#99ae32"
+    "accent": "#99ae32",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "fxqidian-de5-net",
@@ -209,7 +314,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#32ae85"
+    "accent": "#32ae85",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "ai-kscsnkli-site",
@@ -230,7 +347,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#601b06"
+    "accent": "#601b06",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "unstable",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "myapi-creitingameplays-com",
@@ -250,7 +379,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#ff00ea"
+    "accent": "#ff00ea",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "unstable",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "781391-cc-cd",
@@ -270,7 +411,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#8000ff"
+    "accent": "#8000ff",
+    "pageStatus": "reachable",
+    "registrationStatus": "invite",
+    "serviceStatus": "unstable",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "router-bynara-id",
@@ -289,7 +442,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#9e005c"
+    "accent": "#9e005c",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "free-sulmate-cn",
@@ -309,7 +474,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#002e99"
+    "accent": "#002e99",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "api-hcnsec-cn",
@@ -329,7 +506,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#78f000"
+    "accent": "#78f000",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "api-gemai-cc",
@@ -350,7 +539,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#006adb"
+    "accent": "#006adb",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "kapibala-asia",
@@ -370,7 +571,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#ad2d05"
+    "accent": "#ad2d05",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "beizhi-sylu-cc",
@@ -391,7 +604,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#00f074"
+    "accent": "#00f074",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "vyceai-com",
@@ -411,7 +636,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#53ae32"
+    "accent": "#53ae32",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "api-awai-cc",
@@ -432,7 +669,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#7115bc"
+    "accent": "#7115bc",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "anyrouter-top",
@@ -453,7 +702,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#db3300"
+    "accent": "#db3300",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "ai-baipiao-co",
@@ -473,7 +734,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#7a00b3"
+    "accent": "#7a00b3",
+    "pageStatus": "reachable",
+    "registrationStatus": "invite",
+    "serviceStatus": "unstable",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "seekai-cc",
@@ -494,7 +767,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#781dd3"
+    "accent": "#781dd3",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "limited",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "api-docode-cc",
@@ -514,7 +799,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#99008c"
+    "accent": "#99008c",
+    "pageStatus": "reachable",
+    "registrationStatus": "unknown",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "jianzhile-vip",
@@ -535,7 +832,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-20",
-    "accent": "#ad4f32"
+    "accent": "#ad4f32",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "limited",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "fapi-leileihog-top",
@@ -556,13 +865,25 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-21",
-    "accent": "#e17c09"
+    "accent": "#e17c09",
+    "pageStatus": "reachable",
+    "registrationStatus": "paused",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "straitapi-com",
     "name": "straitapi",
     "initials": "strait",
-    "url": "https://straitapi.com/",
+    "url": "https://straitapi.com/sign-up?aff=SXTu",
     "description": "很多活动，进群做游戏满50人抽plus",
     "models": [
       "claude",
@@ -576,7 +897,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-21",
-    "accent": "#ff3c00"
+    "accent": "#ff3c00",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "ai-wxctf-com",
@@ -596,7 +929,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-21",
-    "accent": "#9800eb"
+    "accent": "#9800eb",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "api456-me",
@@ -617,7 +962,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-21",
-    "accent": "#06cb1d"
+    "accent": "#06cb1d",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "sub-100xlabs-space",
@@ -638,7 +995,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "limited",
     "statusLabel": "有限可用",
     "lastVerified": "2026-08-21",
-    "accent": "#f5006a"
+    "accent": "#f5006a",
+    "pageStatus": "reachable",
+    "registrationStatus": "invite",
+    "serviceStatus": "limited",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "k40-shengqainbang-cn",
@@ -659,7 +1028,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-21",
-    "accent": "#ad4f32"
+    "accent": "#ad4f32",
+    "pageStatus": "reachable",
+    "registrationStatus": "invite",
+    "serviceStatus": "limited",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "helpcoder-cc",
@@ -679,7 +1060,19 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-21",
-    "accent": "#d709ab"
+    "accent": "#d709ab",
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "limited",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   },
   {
     "id": "ai-huidyun-com",
@@ -698,6 +1091,69 @@ window.TOKEN_HARBOR_SITES = [
     "status": "verified",
     "statusLabel": "近期可访问",
     "lastVerified": "2026-08-22",
-    "accent": "#ad4f32"
+    "accent": "#ad4f32",
+    "archived": true,
+    "archivedAt": "2026-08-27",
+    "archiveReason": "站点失效或停止收录"
+  },
+  {
+    "id": "7891vip-cc-cd",
+    "name": "辉哥半公益",
+    "initials": "7891vip",
+    "url": "https://7891vip.cc.cd/login?view=reg&aff=iSHo",
+    "description": "辉哥新半公益签到2/24，邀请得20，刚开模型很少后续会多些",
+    "models": [
+      "国模居多"
+    ],
+    "features": [
+      "半公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "invite",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-08-27",
+    "accent": "#d03b16",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "mcjdai-com",
+    "name": "plusemodel",
+    "initials": "pluse",
+    "url": "https://www.mcjdai.com/register?referral_code=inv_MJGRSKKP",
+    "description": "新站注册送60日卡 5m/6m sol的样子看看后续还有啥福利\n用量-套餐订阅激活\n之后去我的keys-订阅key建key",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "支持充值"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-08-27",
+    "accent": "#e6288d",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
   }
 ];

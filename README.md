@@ -111,6 +111,14 @@ http://127.0.0.1:4180/__admin
 
 成功后，Pages 页面会显示公开网址。仓库已包含 `.github/workflows/pages.yml`，不需要额外构建配置。
 
+当前自定义域名：
+
+```text
+https://token-harbor.jxznai.cc.cd/
+```
+
+该项目通过 GitHub Actions 发布，因此自定义域名需要在仓库 `Settings` → `Pages` → `Custom domain` 中设置为 `token-harbor.jxznai.cc.cd`；DNS 服务商处应创建同名 `CNAME`，指向 `cjmarklll.github.io`。
+
 > 如果你把 `token-harbor` 保留为另一个仓库的子文件夹，GitHub 不会读取子文件夹里的 `.github` 工作流。部署时请把本文件夹内容放到目标仓库根目录，或在父仓库根目录单独配置 Pages 工作流。
 
 ## 公开投稿

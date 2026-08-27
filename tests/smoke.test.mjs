@@ -60,6 +60,8 @@ test("首页引用全部静态资源和关键区域", async () => {
   }
   assert.match(html, /id="groupButton"/);
   assert.match(html, /776949306/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/token-harbor\.jxznai\.cc\.cd\/">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/token-harbor\.jxznai\.cc\.cd\/">/);
   assert.ok(html.indexOf('id="searchInput"') < html.indexOf('id="directory"'), "搜索框必须位于目录区之前的首屏");
   assert.equal((html.match(/data-quick-(?:query|filter)=/g) || []).length, 3);
 });
@@ -159,7 +161,10 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     const initialSource = await readFile(join(temporaryRoot, "sites.js"), "utf8");
     const initialSandbox = { window: {} };
     runInNewContext(initialSource, initialSandbox, { filename: "sites.js" });
-    const initialCount = initialSandbox.window.TOKEN_HARBOR_SITES.length;
+    const initialSites = initialSandbox.window.TOKEN_HARBOR_SITES;
+    const initialCount = initialSites.length;
+    const initialActiveCount = initialSites.filter((site) => site.archived !== true).length;
+    const initialArchivedCount = initialSites.filter((site) => site.archived === true).length;
     const started = await startPreview(temporaryRoot);
     child = started.child;
 
@@ -200,8 +205,8 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     assert.equal(created.status, 201);
     const createdResult = await created.json();
     assert.equal(createdResult.count, initialCount + 1);
-    assert.equal(createdResult.activeCount, initialCount + 1);
-    assert.equal(createdResult.archivedCount, 0);
+    assert.equal(createdResult.activeCount, initialActiveCount + 1);
+    assert.equal(createdResult.archivedCount, initialArchivedCount);
     assert.equal(createdResult.site.pageStatus, "pending");
     assert.equal(createdResult.site.registrationStatus, "unknown");
     assert.equal(createdResult.site.serviceStatus, "unknown");
@@ -257,8 +262,8 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     assert.equal(archived.status, 200);
     const archivedResult = await archived.json();
     assert.equal(archivedResult.count, initialCount + 1);
-    assert.equal(archivedResult.activeCount, initialCount);
-    assert.equal(archivedResult.archivedCount, 1);
+    assert.equal(archivedResult.activeCount, initialActiveCount);
+    assert.equal(archivedResult.archivedCount, initialArchivedCount + 1);
     assert.equal(archivedResult.site.archived, true);
     assert.match(archivedResult.site.archivedAt, /^\d{4}-\d{2}-\d{2}$/);
 
@@ -275,8 +280,8 @@ test("本地预览注入新增入口并安全写入临时站点数据", async ()
     });
     assert.equal(restored.status, 200);
     const restoredResult = await restored.json();
-    assert.equal(restoredResult.activeCount, initialCount + 1);
-    assert.equal(restoredResult.archivedCount, 0);
+    assert.equal(restoredResult.activeCount, initialActiveCount + 1);
+    assert.equal(restoredResult.archivedCount, initialArchivedCount);
     assert.equal(restoredResult.site.archived, false);
     assert.equal(restoredResult.site.archivedAt, "");
   } finally {
