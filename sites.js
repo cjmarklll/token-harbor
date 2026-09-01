@@ -4,7 +4,7 @@
  */
 
 window.TOKEN_HARBOR_META = {
-  "updatedAt": "2026-08-27",
+  "updatedAt": "2026-09-01",
   "sourceLabel": "站长维护",
   "sourceUrl": ""
 };
@@ -382,7 +382,7 @@ window.TOKEN_HARBOR_SITES = [
     "accent": "#ff00ea",
     "pageStatus": "reachable",
     "registrationStatus": "open",
-    "serviceStatus": "unstable",
+    "serviceStatus": "limited",
     "verificationScope": [
       "homepage",
       "registration",
@@ -589,7 +589,7 @@ window.TOKEN_HARBOR_SITES = [
     "id": "beizhi-sylu-cc",
     "name": "Liminality",
     "initials": "lim",
-    "url": "https://beizhi.sylu.cc/sign-up?aff=SMG2",
+    "url": "http://chuan.sylu.cc/sign-up?aff=SMG2",
     "description": "拉人给50可签到，可以赞助一下站主",
     "models": [
       "claude",
@@ -981,7 +981,7 @@ window.TOKEN_HARBOR_SITES = [
     "name": "100倍",
     "initials": "10",
     "url": "https://sub.100xlabs.space/",
-    "description": "进群领码注册",
+    "description": "需要邀请码tg看看百倍佬发不发",
     "models": [
       "claude",
       "gpt"
@@ -1014,7 +1014,7 @@ window.TOKEN_HARBOR_SITES = [
     "name": "林夕",
     "initials": "林夕",
     "url": "https://k40.shengqainbang.cn/",
-    "description": "进群领码",
+    "description": "需要邀请码加入渡口群我够了会发一个",
     "models": [
       "claude",
       "gpt"
@@ -1152,6 +1152,280 @@ window.TOKEN_HARBOR_SITES = [
     ],
     "lastVerified": "2026-08-27",
     "accent": "#e6288d",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "nofx-one",
+    "name": "Nofx",
+    "initials": "No",
+    "url": "https://nofx.one/zh-CN/sign-in?ref=VPGYNTSN",
+    "description": "注册送10，拉人5签到5发推20，攒够50马上用了有时限",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#ad4f32",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "kktoken-cc",
+    "name": "kktoken",
+    "initials": "kk",
+    "url": "https://kktoken.cc/sign-up?aff=P05u",
+    "description": "1年github账号要求，拉人签到都有福利",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#ad4f32",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "xingya-site",
+    "name": "星芽",
+    "initials": "星芽",
+    "url": "https://xingya.site/sign-up?aff=Y0XG",
+    "description": "每天签到",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#39d600",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "api-denxio-top",
+    "name": "登仙公益站",
+    "initials": "登仙",
+    "url": "https://api.denxio.top/register?invite_code=SCPPLU5AS345",
+    "description": "加入tg群领码",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "invite",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#0094f0",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "api-cheapcodex-online",
+    "name": "cheapcodex",
+    "initials": "ch",
+    "url": "https://api.cheapcodex.online/register?aff=4C2R2U6S2QTX",
+    "description": "限时福利注册20每天签到20拉5人150，拉的人用完20给100",
+    "models": [
+      "GPT"
+    ],
+    "features": [
+      "可订阅"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#ec0982",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "bmapi-020212-xyz",
+    "name": "斑马",
+    "initials": "斑马",
+    "url": "https://bmapi.020212.xyz/register?aff=7F8QNR9QM4L7",
+    "description": "每天送0.4可以攒着用",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "可签到"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#ad4f32",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "baaaai-com",
+    "name": "baaaai",
+    "initials": "ba",
+    "url": "https://www.baaaai.com/register?aff=6EPW2JW2WZ4C",
+    "description": "每天5用完申请20",
+    "models": [
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "limited",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#49b110",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "token-dialoguedui-com",
+    "name": "小白code",
+    "initials": "小白",
+    "url": "https://token.dialoguedui.com/register?aff=RR66U8M7JS52",
+    "description": "每天签到有额度",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "可签到"
+    ],
+    "isNonprofit": false,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#17cfc2",
+    "archived": false,
+    "archivedAt": "",
+    "archiveReason": ""
+  },
+  {
+    "id": "xxs-l-cd",
+    "name": "小学生公益站",
+    "initials": "小学",
+    "url": "https://xxs.l.cd/sign-up?aff=I1ZH",
+    "description": "进群很多福利",
+    "models": [
+      "claude",
+      "gpt"
+    ],
+    "features": [
+      "公益站",
+      "可签到"
+    ],
+    "isNonprofit": true,
+    "hasCheckIn": true,
+    "pageStatus": "reachable",
+    "registrationStatus": "open",
+    "serviceStatus": "normal",
+    "verificationScope": [
+      "homepage",
+      "registration",
+      "checkin",
+      "model"
+    ],
+    "lastVerified": "2026-09-01",
+    "accent": "#690cc6",
     "archived": false,
     "archivedAt": "",
     "archiveReason": ""
